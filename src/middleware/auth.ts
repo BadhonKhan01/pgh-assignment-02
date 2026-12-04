@@ -3,16 +3,13 @@ import sendResponse from "../utils/sendResponse";
 import jwt, { type JwtPayload } from "jsonwebtoken";
 import config from "../config/env";
 import { pool } from "../config/db";
+import AppError from "../utils/AppError";
 
 const auth = async (req: Request, res: Response, next: NextFunction) => {
     const token = req.headers.authorization;
 
     if (!token) {
-        sendResponse(res, {
-            statusCode: 401,
-            success: false,
-            message: "Unauthorized access!",
-        });
+        throw new AppError(401, "Unauthorized access!");
     }
 
     const decode = jwt.verify(token as string, config.jwt_secret) as JwtPayload;
@@ -22,11 +19,7 @@ const auth = async (req: Request, res: Response, next: NextFunction) => {
     ]);
 
     if (user.rowCount === 0) {
-        sendResponse(res, {
-            statusCode: 404,
-            success: false,
-            message: "User not found!",
-        });
+        throw new AppError(401, "Unauthorized access!");
     }
 
     req.user = decode;
