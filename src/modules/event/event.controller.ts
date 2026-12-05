@@ -1,6 +1,7 @@
 import type { NextFunction, Request, Response } from "express";
 import { eventService } from "./event.service";
 import sendResponse from "../../utils/sendResponse";
+import type { IUser } from "../auth/auth.interface";
 
 const getAllEvent = async (req: Request, res: Response, next: NextFunction) => {
     try {
@@ -58,7 +59,11 @@ const updateEvent = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
 
-        const event = await eventService.updateEvent(req.body, id as string);
+        const event = await eventService.updateEvent(
+            id as string,
+            req.body,
+            req.user as IUser,
+        );
 
         sendResponse(res, {
             statusCode: 200,
@@ -75,7 +80,10 @@ const deleteEvent = async (req: Request, res: Response, next: NextFunction) => {
     try {
         const { id } = req.params;
 
-        const event = await eventService.deleteEvent(id as string);
+        const event = await eventService.deleteEvent(
+            id as string,
+            req.user as IUser,
+        );
 
         if (event.rowCount === 0) {
             throw new Error("Sorry event not found!");

@@ -5,6 +5,26 @@ import { bookingRepository } from "./bookings.repository";
 const createBooking = async (userId: string, bookingData: IBooking) => {
     const { event_id, tickets_booked } = bookingData;
 
+    const errors = [];
+
+    if (!Number.isInteger(event_id) || event_id <= 0) {
+        errors.push({
+            field: "event_id",
+            message: "Event ID must be a positive integer",
+        });
+    }
+
+    if (!Number.isInteger(tickets_booked) || tickets_booked <= 0) {
+        errors.push({
+            field: "tickets_booked",
+            message: "Tickets booked must be a positive integer",
+        });
+    }
+
+    if (errors.length > 0) {
+        throw new AppError(400, "Validation Error", errors);
+    }
+
     const client = await bookingRepository.getClient();
 
     try {
@@ -12,7 +32,7 @@ const createBooking = async (userId: string, bookingData: IBooking) => {
 
         const event = await bookingRepository.findEventById(
             client,
-            event_id as string,
+            String(event_id),
         );
 
         if (!event) {
@@ -35,14 +55,14 @@ const createBooking = async (userId: string, bookingData: IBooking) => {
 
         await bookingRepository.updateAvailableSeats(
             client,
-            event_id,
-            tickets_booked,
+            String(event_id),
+            String(tickets_booked),
         );
 
         const booking = await bookingRepository.createBooking(client, {
-            event_id,
+            event_id: String(event_id),
             attendee_id: userId,
-            tickets_booked,
+            tickets_booked: String(tickets_booked),
             total_price,
         });
 
@@ -64,7 +84,7 @@ const getUserBookings = async (userId: number) => {
 
 const cancelBooking = async (userId: number, bookingId: number) => {
     if (!Number.isInteger(bookingId) || bookingId <= 0) {
-        throw new Error("Invalid booking ID");
+        throw new AppError(400, "Invalid booking ID");
     }
 
     const client = await bookingRepository.getClient();
@@ -78,15 +98,18 @@ const cancelBooking = async (userId: number, bookingId: number) => {
         );
 
         if (!booking) {
-            throw new Error("Booking not found");
+            throw new AppError(404, "Booking not found");
         }
 
         if (Number(booking.attendee_id) !== Number(userId)) {
-            throw new Error("You are not allowed to cancel this booking");
+            throw new AppError(
+                403,
+                "You are not authorized to cancel this booking",
+            );
         }
 
         if (booking.status === "cancelled") {
-            throw new Error("Booking is already cancelled");
+            throw new AppError(409, "Booking is already cancelled");
         }
 
         const event = await bookingRepository.findEventById(
@@ -95,11 +118,12 @@ const cancelBooking = async (userId: number, bookingId: number) => {
         );
 
         if (!event) {
-            throw new Error("Event not found");
+            throw new AppError(404, "Event not found");
         }
 
         if (new Date(event.date).getTime() <= Date.now()) {
-            throw new Error(
+            throw new AppError(
+                400,
                 "Cannot cancel booking after the event has started",
             );
         }

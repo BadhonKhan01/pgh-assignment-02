@@ -1,4 +1,4 @@
 export interface IBooking {
-    event_id: string;
-    tickets_booked: string;
+    event_id: number;
+    tickets_booked: number;
 }

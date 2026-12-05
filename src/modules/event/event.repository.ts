@@ -10,7 +10,7 @@ const getAllEvents = async (search?: string) => {
         values.push(`%${search}%`);
     }
 
-    query += ` ORDER BY id DESC`;
+    query += ` ORDER BY created_at DESC`;
 
     const result = await pool.query(query, values);
 

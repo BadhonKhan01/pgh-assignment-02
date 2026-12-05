@@ -6,23 +6,94 @@ import jwt from "jsonwebtoken";
 import AppError from "../../utils/AppError";
 
 const signup = async (userData: IUser) => {
-    const existingUser = await authRepository.findUserByEmail(userData.email);
+    const { name, email, password, role } = userData;
 
-    if (existingUser.rowCount !== 0) {
-        throw new AppError(409, "User already exists!");
+    const errors: { field: string; message: string }[] = [];
+
+    if (typeof name !== "string" || !name.trim()) {
+        errors.push({
+            field: "name",
+            message: "Name is required",
+        });
     }
 
-    const hashPassword = await bcrypt.hash(userData.password, 10);
+    if (
+        typeof email !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
+        errors.push({
+            field: "email",
+            message: "Please provide a valid email address",
+        });
+    }
 
-    userData.password = hashPassword;
+    if (typeof password !== "string" || !password.trim()) {
+        errors.push({
+            field: "password",
+            message: "Password is required",
+        });
+    }
 
-    const user = await authRepository.signup(userData);
+    if (errors.length > 0) {
+        throw new AppError(400, "Validation Error", errors);
+    }
 
-    return user;
+    const normalizedEmail = email.trim().toLowerCase();
+
+    const existingUser = await authRepository.findUserByEmail(normalizedEmail);
+
+    if (existingUser.rowCount !== 0) {
+        throw new AppError(409, "Email already registered");
+    }
+
+    const hashPassword = await bcrypt.hash(password, 10);
+
+    try {
+        const user = await authRepository.signup({
+            name: name.trim(),
+            email: normalizedEmail,
+            password: hashPassword,
+            role: role ?? "attendee",
+        });
+
+        return user;
+    } catch (error: any) {
+        throw error;
+    }
 };
 
 const login = async (userData: Pick<IUser, "email" | "password">) => {
     const { email, password } = userData;
+
+    const errors: { field: string; message: string }[] = [];
+
+    if (typeof email !== "string" || !email.trim()) {
+        errors.push({
+            field: "email",
+            message: "Email is required",
+        });
+    }
+
+    if (
+        typeof email !== "string" ||
+        !/^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email.trim())
+    ) {
+        errors.push({
+            field: "email",
+            message: "Please provide a valid email address",
+        });
+    }
+
+    if (typeof password !== "string" || !password.trim()) {
+        errors.push({
+            field: "password",
+            message: "Password is required",
+        });
+    }
+
+    if (errors.length > 0) {
+        throw new AppError(401, "Validation Error", errors);
+    }
 
     const user = await authRepository.findUserByEmail(email);
 
