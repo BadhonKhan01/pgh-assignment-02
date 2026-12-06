@@ -4,12 +4,12 @@ A RESTful backend for a community event and ticket-booking platform. EventHive s
 
 ## Deployment & Interview Links
 
-| Resource                          | Link                                                                               |
-| --------------------------------- | ---------------------------------------------------------------------------------- |
-| Live API Server                   | [https://eventhive-assignment.vercel.app](https://eventhive-assignment.vercel.app) |
-| API Base Path                     | `https://eventhive-assignment.vercel.app/api/v1/`                                  |
-| Video 1: JWT Authentication Flow  | [View Video](#)                                                                    |
-| Video 2: Role-Based Authorization | [View Video](#)                                                                    |
+| Resource                          | Link                                                                                             |
+| --------------------------------- | ------------------------------------------------------------------------------------------------ |
+| Live API Server                   | [https://eventhive-assignment.vercel.app](https://eventhive-assignment.vercel.app)               |
+| API Base Path                     | `https://eventhive-assignment.vercel.app/api/v1/`                                                |
+| Video 1: JWT Authentication Flow  | [View Video](https://drive.google.com/file/d/1bO4-MW220gx-ElHHue4KszD9ufMAjZww/view?usp=sharing) |
+| Video 2: Role-Based Authorization | [View Video](https://drive.google.com/file/d/1wMaxQfl4BaHuM3hrNuf-scp9HNm48W_O/view?usp=sharing) |
 
 ## Endpoint Reference
 
